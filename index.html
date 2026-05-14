@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Taxi Meter" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>Taxi Meter</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot" id="gpsDot" aria-hidden="true"></span>
+      <span>Taxi Meter</span>
+    </div>
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings">⚙</button>
+  </header>
+
+  <main id="meter" class="meter">
+    <div class="readout">
+      <div class="label">DISTANCE</div>
+      <div class="value">
+        <span id="distanceValue" class="big tnum">0.00</span>
+        <span id="distanceUnit" class="unit">mi</span>
+      </div>
+    </div>
+
+    <div class="readout fare">
+      <div class="label">FARE</div>
+      <div class="value">
+        <span class="big tnum">$<span id="fareValue">0.00</span></span>
+      </div>
+      <div class="sub">
+        <span id="coffeeValue">0</span> cups of coffee ☕
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Time</div>
+        <div class="stat-value tnum" id="timeValue">00:00</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Speed</div>
+        <div class="stat-value tnum"><span id="speedValue">0</span> <span id="speedUnit">mph</span></div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">GPS</div>
+        <div class="stat-value" id="accuracyValue">—</div>
+      </div>
+    </div>
+
+    <button id="primaryBtn" class="primary-btn idle">START</button>
+    <p id="statusText" class="status">Tap START to begin a trip</p>
+  </main>
+
+  <!-- Settings dialog -->
+  <dialog id="settingsDialog" class="sheet">
+    <form method="dialog" id="settingsForm">
+      <h2>Settings</h2>
+
+      <label class="row">
+        <span>Unit</span>
+        <div class="seg">
+          <input type="radio" name="unit" value="mi" id="unitMi" />
+          <label for="unitMi">Miles</label>
+          <input type="radio" name="unit" value="km" id="unitKm" />
+          <label for="unitKm">Kilometers</label>
+        </div>
+      </label>
+
+      <label class="row">
+        <span>Base fare ($)</span>
+        <input type="number" name="baseFare" step="0.01" min="0" inputmode="decimal" />
+      </label>
+
+      <label class="row">
+        <span>Per mile ($)</span>
+        <input type="number" name="perMile" step="0.01" min="0" inputmode="decimal" />
+      </label>
+
+      <label class="row">
+        <span>Per km ($)</span>
+        <input type="number" name="perKm" step="0.01" min="0" inputmode="decimal" />
+      </label>
+
+      <label class="row">
+        <span>Coffee price ($)</span>
+        <input type="number" name="coffeePrice" step="0.01" min="0.01" inputmode="decimal" />
+      </label>
+
+      <div class="actions">
+        <button value="cancel" class="ghost">Cancel</button>
+        <button value="save" class="solid" id="saveSettings">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Trip summary dialog -->
+  <dialog id="summaryDialog" class="sheet">
+    <div class="summary">
+      <h2>Trip Complete</h2>
+      <div class="summary-grid">
+        <div><div class="stat-label">Distance</div><div class="big tnum"><span id="sumDistance">0.00</span> <span id="sumUnit">mi</span></div></div>
+        <div><div class="stat-label">Fare</div><div class="big tnum">$<span id="sumFare">0.00</span></div></div>
+        <div><div class="stat-label">Time</div><div class="stat-value tnum" id="sumTime">00:00</div></div>
+        <div><div class="stat-label">Coffee equivalent</div><div class="stat-value tnum"><span id="sumCoffee">0</span> ☕</div></div>
+      </div>
+      <div class="summary-meta">
+        <div><span class="stat-label">Started</span> <span id="sumStart">—</span></div>
+        <div><span class="stat-label">Ended</span> <span id="sumEnd">—</span></div>
+      </div>
+      <div class="actions">
+        <button class="ghost" id="closeSummary">Close</button>
+        <button class="solid" id="shareReceipt">Send receipt</button>
+      </div>
+      <p id="shareStatus" class="status"></p>
+    </div>
+  </dialog>
+
+  <!-- Resume prompt -->
+  <dialog id="resumeDialog" class="sheet">
+    <div class="summary">
+      <h2>Unfinished trip found</h2>
+      <p>An interrupted trip was detected. Would you like to resume it or discard it?</p>
+      <div class="actions">
+        <button class="ghost" id="discardTrip">Discard</button>
+        <button class="solid" id="resumeTrip">Resume</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

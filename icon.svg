@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0a0a0a"/>
+  <g transform="translate(64 128)">
+    <!-- Taxi body -->
+    <rect x="20" y="80" width="344" height="140" rx="22" fill="#ffd60a"/>
+    <!-- Roof -->
+    <path d="M70 80 L120 30 H264 L314 80 Z" fill="#ffd60a"/>
+    <!-- Windows -->
+    <path d="M112 78 L138 42 H246 L272 78 Z" fill="#0a0a0a"/>
+    <!-- TAXI sign -->
+    <rect x="148" y="0" width="88" height="28" rx="6" fill="#ffd60a"/>
+    <text x="192" y="20" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#0a0a0a">TAXI</text>
+    <!-- Checker stripe -->
+    <g fill="#0a0a0a">
+      <rect x="20" y="148" width="40" height="20"/>
+      <rect x="100" y="148" width="40" height="20"/>
+      <rect x="180" y="148" width="40" height="20"/>
+      <rect x="260" y="148" width="40" height="20"/>
+      <rect x="60" y="168" width="40" height="20"/>
+      <rect x="140" y="168" width="40" height="20"/>
+      <rect x="220" y="168" width="40" height="20"/>
+      <rect x="300" y="168" width="40" height="20"/>
+    </g>
+    <!-- Wheels -->
+    <circle cx="92" cy="232" r="32" fill="#0a0a0a"/>
+    <circle cx="92" cy="232" r="14" fill="#3a3a3a"/>
+    <circle cx="292" cy="232" r="32" fill="#0a0a0a"/>
+    <circle cx="292" cy="232" r="14" fill="#3a3a3a"/>
+  </g>
+</svg>
