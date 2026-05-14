@@ -195,6 +195,9 @@
   // ---------- GPS ----------
   let watchId = null;
   let wakeLock = null;
+  let audioCtx = null;
+  let audioNode = null;
+  let backgroundedAt = null;
 
   async function requestWakeLock() {
     if (!('wakeLock' in navigator)) return;
@@ -210,10 +213,56 @@
     if (wakeLock) { try { wakeLock.release(); } catch {} wakeLock = null; }
   }
 
-  // Re-acquire wake lock when page becomes visible again.
+  // Silent audio loop to discourage the OS from suspending the page when
+  // briefly backgrounded. Best-effort — does NOT defeat screen-lock GPS pause.
+  function startAudioKeepAlive() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = new Ctx();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      gain.gain.value = 0.0001;       // inaudible
+      osc.frequency.value = 20;       // sub-audible
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start();
+      audioNode = osc;
+    } catch {}
+  }
+
+  function stopAudioKeepAlive() {
+    try { if (audioNode) audioNode.stop(); } catch {}
+    try { if (audioCtx) audioCtx.close(); } catch {}
+    audioNode = null;
+    audioCtx = null;
+  }
+
+  // Visibility handling: warn the user, re-acquire wake lock + GPS on return.
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && trip.state === 'running' && !wakeLock) {
-      requestWakeLock();
+    if (trip.state !== 'running') return;
+
+    if (document.visibilityState === 'hidden') {
+      backgroundedAt = Date.now();
+      setGpsDot('warn');
+      // Browser will pause GPS soon. Distance accumulated so far is safe in localStorage.
+    } else {
+      // Coming back: re-acquire wake lock and re-prime the watch.
+      if (!wakeLock) requestWakeLock();
+      // Many browsers stop firing watchPosition callbacks after long backgrounding;
+      // restart the watch to be safe.
+      if (watchId != null) {
+        try { navigator.geolocation.clearWatch(watchId); } catch {}
+        watchId = null;
+      }
+      startWatch();
+      // Show banner if we were away long enough to lose fixes.
+      const awayMs = backgroundedAt ? Date.now() - backgroundedAt : 0;
+      if (awayMs > 10000) {
+        els.statusText.textContent = `Resumed — GPS paused for ${Math.round(awayMs / 1000)}s while app was hidden`;
+      } else {
+        els.statusText.textContent = 'Tracking trip';
+      }
+      backgroundedAt = null;
     }
   });
 
@@ -325,6 +374,7 @@
     }
 
     requestWakeLock();
+    startAudioKeepAlive();
     setGpsDot('warn');
     els.statusText.textContent = 'Acquiring GPS…';
 
@@ -339,6 +389,7 @@
 
     stopWatch();
     releaseWakeLock();
+    stopAudioKeepAlive();
     if (tickHandle) { clearInterval(tickHandle); tickHandle = null; }
 
     clearActiveTrip();
@@ -644,6 +695,7 @@
       trip.accuracyM = null;
       if (!startWatch()) { trip.state = 'idle'; clearActiveTrip(); render(); return; }
       requestWakeLock();
+      startAudioKeepAlive();
       setGpsDot('warn');
       els.statusText.textContent = 'Resumed — acquiring GPS…';
       tickHandle = setInterval(render, 500);
